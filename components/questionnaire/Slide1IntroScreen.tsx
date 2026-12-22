@@ -1,9 +1,7 @@
 "use client";
 
-
 import React, { useRef, useEffect, useCallback, memo, useState } from "react";
 import AudioPlayer from "./AudioPlayer";
-
 
 export interface Slide1IntroScreenProps {
   title?: string;
@@ -22,11 +20,17 @@ export interface Slide1IntroScreenProps {
   variant?: "auto" | "desktop" | "mobile";
 }
 
-
 /** Fixed design canvas dimensions */
 const STAGE_W = 760;
 const STAGE_H = 480;
 
+const DESKTOP_GRADIENT = `
+  radial-gradient(circle at 12% 16%, #a1aef2 0%, rgba(161, 174, 242, 0) 55%),
+  radial-gradient(circle at 10% 70%, #8be6eb 0%, rgba(139, 230, 235, 0) 50%),
+  radial-gradient(circle at 88% 18%, #cdf2e0 0%, rgba(205, 242, 224, 0) 50%),
+  radial-gradient(circle at 90% 85%, #e6f4dd 0%, rgba(230, 244, 221, 0) 55%),
+  linear-gradient(135deg, #a6bbf5 0%, #90e1ea 32%, #c2f2ce 68%, #e2f5db 100%)
+`;
 
 const SLIDE1_COMPONENT_CSS = `
   .s1-root,
@@ -35,7 +39,6 @@ const SLIDE1_COMPONENT_CSS = `
   .s1-root *::after {
     box-sizing: border-box;
   }
-
 
   .s1-root {
     position: relative;
@@ -49,8 +52,8 @@ const SLIDE1_COMPONENT_CSS = `
     min-height: 0;
     overflow: hidden;
     font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    background: ${DESKTOP_GRADIENT};
   }
-
 
   .s1-sr-only {
     position: absolute !important;
@@ -64,7 +67,6 @@ const SLIDE1_COMPONENT_CSS = `
     border: 0 !important;
   }
 
-
   .s1-root button:focus-visible,
   .s1-root a:focus-visible,
   .s1-root [tabindex="0"]:focus-visible {
@@ -72,12 +74,14 @@ const SLIDE1_COMPONENT_CSS = `
     outline-offset: 3px !important;
   }
 
-
-  .s1-title:focus,
-  .s1-title:focus-visible {
+  .s1-title:focus:not(:focus-visible) {
     outline: none !important;
   }
 
+  .s1-title:focus-visible {
+    outline: 3px solid #143833 !important;
+    outline-offset: 4px !important;
+  }
 
   /* ---------------- Desktop Scaled Stage ---------------- */
   .s1-stage {
@@ -89,7 +93,6 @@ const SLIDE1_COMPONENT_CSS = `
     background-color: transparent;
     pointer-events: auto;
   }
-
 
   /* Left column: Text & CTA Button */
   .s1-left-col {
@@ -105,21 +108,19 @@ const SLIDE1_COMPONENT_CSS = `
     z-index: 10;
   }
 
-
-.s1-title {
-  font-size: 76px;
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap !important;
-  margin: 0 0 12px 0;
-  padding: 0;
-  color: #1b444d;
-  font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-  -webkit-text-stroke: 4px #f2da1b; /* Updated border color and thickness */
-  paint-order: stroke fill;
-}
-
+  .s1-title {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap !important;
+    margin: 0 0 12px 0;
+    padding: 0;
+    color: #1b444d;
+    font-family: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+    -webkit-text-stroke: 4px #f2da1b; /* Updated border color and thickness */
+    paint-order: stroke fill;
+  }
 
   .s1-subtitle {
     font-size: 26px; /* Increased from 19px */
@@ -132,7 +133,6 @@ const SLIDE1_COMPONENT_CSS = `
     font-family: inherit;
   }
 
-
   .s1-copy {
     font-size: 22px; /* Increased for readability */
     font-weight: 500;
@@ -142,10 +142,9 @@ const SLIDE1_COMPONENT_CSS = `
     margin: 0 0 36px 0;
   }
 
-
   .s1-btn-start {
     min-height: 46px;
-    height: 46px;
+    height: auto;
     min-width: 170px;
     display: inline-flex;
     align-items: center;
@@ -156,11 +155,10 @@ const SLIDE1_COMPONENT_CSS = `
     border: 2px solid #2a798a; /* Dark teal border, matching Figma */
     font-weight: 700;
     font-size: 20px;
-    padding: 0 36px;
+    padding: 6px 36px;
     box-shadow: 0 2px 4px rgba(18, 64, 61, 0.1);
     transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     cursor: pointer;
-    user-select: none;
     font-family: inherit;
   }
   .s1-btn-start:hover:not(:disabled) {
@@ -182,7 +180,6 @@ const SLIDE1_COMPONENT_CSS = `
     box-shadow: none;
   }
 
-
   .s1-nurse-col {
     position: absolute;
     right: 20px;
@@ -196,7 +193,6 @@ const SLIDE1_COMPONENT_CSS = `
     pointer-events: none;
   }
 
-
   .s1-nurse-img {
     max-height: 400px;
     max-width: 100%;
@@ -205,7 +201,6 @@ const SLIDE1_COMPONENT_CSS = `
     object-fit: contain;
     filter: drop-shadow(0 4px 10px rgba(18, 64, 61, 0.12));
   }
-
 
   .s1-audio-desktop {
     position: absolute;
@@ -234,7 +229,6 @@ const SLIDE1_COMPONENT_CSS = `
     opacity: 0.85 !important;
   }
 
-
   .s1-mobile-nav {
     display: none;
   }
@@ -251,7 +245,6 @@ const SLIDE1_COMPONENT_CSS = `
     transform: none !important;
   }
 
-
   /* ---------------- Responsive Mobile Layout (< 768px) ---------------- */
   @media (max-width: 767px) {
     .s1-root:not(.is-desktop) {
@@ -261,7 +254,7 @@ const SLIDE1_COMPONENT_CSS = `
       height: 100dvh !important;
       min-height: 100% !important;
       padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)) 20px !important;
-      background-color: #fcfdf3 !important;
+      background: #fcfdf3 !important;
     }
     .s1-root:not(.is-desktop) .s1-stage {
       position: relative !important;
@@ -270,7 +263,7 @@ const SLIDE1_COMPONENT_CSS = `
       height: auto !important;
       min-height: 100% !important;
       transform: none !important;
-    zoom: 1 !important;
+      zoom: 1 !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: center !important;
@@ -345,12 +338,12 @@ const SLIDE1_COMPONENT_CSS = `
     }
     .s1-root:not(.is-desktop) .s1-mobile-nav .s1-btn-start {
       min-width: 220px !important;
-      height: 52px !important;
+      min-height: 52px !important;
+      height: auto !important;
       font-size: 18px !important;
       font-weight: 700 !important;
     }
   }
-
 
   /* ---------------- Explicit variant="mobile" ---------------- */
   .s1-root.is-mobile {
@@ -360,7 +353,7 @@ const SLIDE1_COMPONENT_CSS = `
     height: 100dvh !important;
     min-height: 100% !important;
     padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)) 20px !important;
-    background-color: #fcfdf3 !important;
+    background: #fcfdf3 !important;
   }
   .s1-root.is-mobile .s1-stage {
     position: relative !important;
@@ -444,11 +437,22 @@ const SLIDE1_COMPONENT_CSS = `
   }
   .s1-root.is-mobile .s1-mobile-nav .s1-btn-start {
     min-width: 220px !important;
-    height: 52px !important;
+    min-height: 52px !important;
+    height: auto !important;
     font-size: 18px !important;
     font-weight: 700 !important;
   }
 
+  /* Windows High Contrast / Forced Colors focus ring fallback */
+  @media (forced-colors: active) {
+    .s1-root button:focus-visible,
+    .s1-root a:focus-visible,
+    .s1-root [tabindex]:focus-visible,
+    .s1-title:focus-visible {
+      outline: 3px solid Highlight !important;
+      outline-offset: 3px !important;
+    }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .s1-root *,
@@ -461,7 +465,6 @@ const SLIDE1_COMPONENT_CSS = `
   }
 `;
 
-
 export const Slide1IntroScreen = memo(function Slide1IntroScreen({
   title = "PEN-PAL",
   description,
@@ -472,10 +475,10 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
   locale = "en",
   isSpanish: isSpanishProp,
   headingRef: externalHeadingRef,
-  audioSrc = "/audio/exported/screen1_intro_en.mp3",
+  audioSrc,
   stepId = "screen1_intro",
   transcriptText,
-  autoFocusHeading = true,
+  autoFocusHeading = false,
   variant = "auto",
 }: Slide1IntroScreenProps) {
   const isSpanish = isSpanishProp ?? locale === "es";
@@ -484,19 +487,43 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
 
+  // Track viewport mode client-side to prevent SSR hydration mismatch and duplicate AudioPlayer mounts
+  const [autoIsMobile, setAutoIsMobile] = useState<boolean | null>(
+    variant === "mobile" ? true : variant === "desktop" ? false : null
+  );
 
+  useEffect(() => {
+    if (variant === "mobile") {
+      setAutoIsMobile(true);
+      return;
+    }
+    if (variant === "desktop") {
+      setAutoIsMobile(false);
+      return;
+    }
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setAutoIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [variant]);
+
+  const isMobileLayout =
+    variant === "mobile" ? true : variant === "desktop" ? false : autoIsMobile === true;
+  const showAudioPlayer = variant !== "auto" || autoIsMobile !== null;
+
+  // Per Karen's review: do NOT steal focus on initial Slide 1 load so Tab hits the language switcher first.
+  // Parent can explicitly pass autoFocusHeading={true} when returning to Slide 1 from a later step.
   useEffect(() => {
     if (autoFocusHeading) {
       headingRef.current?.focus({ preventScroll: true });
     }
   }, [headingRef, autoFocusHeading]);
 
-
   // Fit the fixed vector design stage into the tablet mockup frame without distorting
   useEffect(() => {
     const el = rootRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-
 
     const update = () => {
       if (variant === "mobile" || (variant !== "desktop" && window.innerWidth < 768)) {
@@ -507,11 +534,10 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
       if (!w || !h) return;
       const safeW = Math.max(0, w - 32);
       const safeH = Math.max(0, h - 32);
-     
+
       // Scales up perfectly on large screens (No cap)
       setScale(Math.min(safeW / STAGE_W, safeH / STAGE_H));
     };
-
 
     update();
     const observer = new ResizeObserver(update);
@@ -523,13 +549,11 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
     };
   }, [variant]);
 
-
   const introSubtitle =
     description ||
     (isSpanish
       ? "Padres informados e involucrados en el tema de las alergias a la penicilina"
       : "Parents Engaged in Penicillin Allergies");
-
 
   const rawCopy =
     content ||
@@ -537,9 +561,7 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
       ? "¡Hola! Soy la enfermera Anna. Hablemos de las alergias a la penicilina en los niños."
       : "Hi! I'm nurse Anna. Let's talk about penicillin allergies in kids.");
 
-
   const mainCopy = rawCopy.replace(/\s*(Get started\.?|¡Comenzar!?)\s*$/i, "").trim();
-
 
   const effectiveAudioSrc =
     audioSrc ||
@@ -547,13 +569,11 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
       ? "/audio/exported/screen1_intro_es.mp3"
       : "/audio/exported/screen1_intro_en.mp3");
 
-
   const effectiveTranscript =
     transcriptText ||
     (isSpanish
       ? "PEN-PAL. Padres informados e involucrados en el tema de las alergias a la penicilina. ¡Hola! Soy la enfermera Anna. Hablemos de las alergias a la penicilina en los niños."
       : "PEN-PAL. Parents Engaged in Penicillin Allergies. Hi! I'm nurse Anna. Let's talk about penicillin allergies in kids.");
-
 
   const handleStart = useCallback(() => {
     if (loading) return;
@@ -561,48 +581,30 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
     if (onNext) onNext("yes");
   }, [loading, onAnswer, onNext]);
 
-
   const variantClass =
     variant === "mobile" ? " is-mobile" : variant === "desktop" ? " is-desktop" : "";
 
-
-  const desktopGradient = `
-    radial-gradient(circle at 12% 16%, #a1aef2 0%, rgba(161, 174, 242, 0) 55%),
-    radial-gradient(circle at 10% 70%, #8be6eb 0%, rgba(139, 230, 235, 0) 50%),
-    radial-gradient(circle at 88% 18%, #cdf2e0 0%, rgba(205, 242, 224, 0) 50%),
-    radial-gradient(circle at 90% 85%, #e6f4dd 0%, rgba(230, 244, 221, 0) 55%),
-    linear-gradient(135deg, #a6bbf5 0%, #90e1ea 32%, #c2f2ce 68%, #e2f5db 100%)
-  `;
-
-
-  const isMobileViewport =
-    variant === "mobile" ||
-    (variant !== "desktop" && typeof window !== "undefined" && window.innerWidth < 768);
-
-
-  const ctaLabel = isSpanish
-    ? "Comenzar - Iniciar la guía PEN-PAL"
-    : "Get Started - Begin the PEN-PAL guide";
-
+  // WCAG 2.5.3 Label in Name: include exact visible text (including punctuation) and reflect loading state
+  const ctaLabel = loading
+    ? isSpanish
+      ? "Cargando"
+      : "Loading"
+    : isSpanish
+    ? "¡Comenzar! - Iniciar la guía PEN-PAL"
+    : "Get Started! - Begin the PEN-PAL guide";
 
   const ctaText = loading ? "..." : isSpanish ? "¡Comenzar!" : "Get Started!";
 
-
   return (
     <section
-      id=""
+      id={stepId || undefined}
       ref={rootRef}
-      role="region"
-      aria-roledescription="slide"
+      aria-roledescription={isSpanish ? "diapositiva" : "slide"}
       aria-labelledby="slide1-primary-heading"
       lang={isSpanish ? "es" : "en"}
       className={`s1-root${variantClass}`}
-      style={{
-        background: isMobileViewport ? "#fcfdf3" : desktopGradient,
-      }}
     >
       <style dangerouslySetInnerHTML={{ __html: SLIDE1_COMPONENT_CSS }} />
-
 
       <div className="s1-stage" style={{ zoom: scale }}>
         <div className="s1-left-col">
@@ -610,22 +612,20 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
             id="slide1-primary-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="s1-title select-none"
+            className="s1-title"
           >
             {title || "PEN-PAL"}
           </h1>
 
-
           <p className="s1-subtitle">{introSubtitle}</p>
 
-
           <p className="s1-copy">{mainCopy}</p>
-
 
           <button
             type="button"
             onClick={handleStart}
             disabled={loading}
+            aria-busy={loading || undefined}
             className="s1-btn-start"
             aria-label={ctaLabel}
           >
@@ -633,42 +633,28 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
           </button>
         </div>
 
-
         <div className="s1-nurse-col">
           <img
             src="/images/Slide1New.png"
             alt={
               isSpanish
-                ? "Ilustración de la enfermera Anna sonriendo"
-                : "Illustration of Nurse Anna smiling in blue scrubs"
+                ? "Enfermera Anna sonriendo en uniforme médico azul"
+                : "Nurse Anna smiling in blue scrubs"
             }
             className="s1-nurse-img"
             draggable={false}
           />
         </div>
 
-
         <footer
           className="s1-audio-desktop"
-          role="toolbar"
           aria-label={
             isSpanish
               ? "Controles de audio y subtítulos"
               : "Slide audio and caption controls"
           }
         >
-          <AudioPlayer
-            audioSrc={effectiveAudioSrc}
-            stepId={stepId}
-            locale={isSpanish ? "es" : "en"}
-            transcriptText={effectiveTranscript}
-            size="large"
-          />
-        </footer>
-
-
-        <div className="s1-mobile-nav z-30">
-          <div className="s1-audio-wrapper">
+          {showAudioPlayer && !isMobileLayout && (
             <AudioPlayer
               audioSrc={effectiveAudioSrc}
               stepId={stepId}
@@ -676,13 +662,27 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
               transcriptText={effectiveTranscript}
               size="large"
             />
-          </div>
+          )}
+        </footer>
 
+        <div className="s1-mobile-nav z-30">
+          <div className="s1-audio-wrapper">
+            {showAudioPlayer && isMobileLayout && (
+              <AudioPlayer
+                audioSrc={effectiveAudioSrc}
+                stepId={stepId}
+                locale={isSpanish ? "es" : "en"}
+                transcriptText={effectiveTranscript}
+                size="large"
+              />
+            )}
+          </div>
 
           <button
             type="button"
             onClick={handleStart}
             disabled={loading}
+            aria-busy={loading || undefined}
             className="s1-btn-start"
             aria-label={ctaLabel}
           >
@@ -694,13 +694,7 @@ export const Slide1IntroScreen = memo(function Slide1IntroScreen({
   );
 });
 
-
 export default Slide1IntroScreen;
-
-
-
-
-
 
 
 
